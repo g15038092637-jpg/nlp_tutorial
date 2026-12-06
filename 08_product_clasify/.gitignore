@@ -1,0 +1,11 @@
+/data/
+/logs/
+/pretrained/
+/models/checkpoint/
+*.safetensors
+*.pt
+*.pth
+__pycache__/
+*.py[cod]
+.env
+events.out.tfevents.*
