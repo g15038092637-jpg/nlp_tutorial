@@ -1,0 +1,16 @@
+1.process：预处理阶段是先给raw数据读出来之后进行，fliter过滤，处理labels用ClassLable进行映射，然后把all_labels存一下建立id2label
+label2id，然后就是对要处理的文本进行处理，定义tokenize函数，直接用tokenizer（bert专用的tokenizer）可以把文本变成inputs里面有input_ids,attention_mask,
+type_token_ids这些东西，用map对dataset进行处理，然后把之前的列remove，保存数据
+
+2.dataset:上一步保留的数据，在这里读出来，得到dataset，因为在tokenizer哪里没有进行pad，所以dataloader取数据时要进行pad，所以要用到
+collate_fn函数，pad的时候又需要tokenizer的pad_id，所以需要定义tokenizer
+
+3.train：读入数据，先定义直接接收bert能处理的inputs，前向传播的时候可以用torch.amp.autocast对数据进行自己转换必要的用f32，不必要的用f16,
+model(**inputs)，更新参数self.scaler.step(self.optimizer)更新缩放系数self.scaler.update()梯度清零self.optimizer.zero_grad()
+然后得到traindataloader进行训练。
+加入早停机制，判断是否要早停，判断早停还需要有一个决定早停的patience大于它就早停，又需要evaluate评估valid数据集，
+再定义一个按照什么评判指标loss,accuracy，f1分数，然后判断score是否大于上次的值，如果大于就另score等于现在的值，把patience设置为0
+然后保存模型，如果不大于就判断是否大于patience，如果大于就直接return结束训练
+除了早停再加入一个checkpoint检查点，训练之前先检查是否之前早停留下来的各种参数，eg:model_state_dict,optimizer_state_dict等等
+然后结束的时候也要保存checkpoint
+
